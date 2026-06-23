@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>English Practice</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#EFF7F4;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px;}
+#root{width:100%;display:flex;flex-direction:column;align-items:center;}
+.card{background:#fff;border:1px solid #BFD9D0;border-radius:16px;padding:20px;width:100%;max-width:480px;margin-bottom:10px;}
+.sec{background:#fff;border:1px solid #BFD9D0;border-radius:16px;padding:14px 16px;width:100%;max-width:480px;margin-bottom:10px;}
+.bp{background:#1A6B5A;color:#fff;border:none;border-radius:10px;padding:13px 16px;width:100%;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:block;}
+.bp:hover{background:#155748;} .bp:disabled{opacity:0.4;cursor:default;}
+.bs{background:transparent;color:#555;border:1px solid #ccc;border-radius:10px;padding:10px 16px;width:100%;font-family:'Nunito',sans-serif;font-size:14px;cursor:pointer;display:block;margin-top:8px;}
+.bs:hover{background:#f5f5f5;}
+.h1{font-size:20px;font-weight:900;color:#1a2e1e;margin:0 0 6px;}
+.bd{font-size:14px;color:#666;line-height:1.55;margin:0;}
+.sm{font-size:12px;color:#999;}
+.sw{font-weight:700;color:#222;font-size:14px;}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #E0F0EA;}
+.sr:last-child{border-bottom:none;}
+.dot{width:8px;height:8px;border-radius:50%;background:#1A6B5A;display:inline-block;}
+@keyframes pu{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+.passage{background:#F5F9F7;border-left:3px solid #1A6B5A;border-radius:0 8px 8px 0;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.75;color:#1a2e1e;font-style:italic;}
+.opt{width:100%;text-align:left;background:#F8F8F8;border:1.5px solid #E0E0E0;border-radius:10px;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:14px;cursor:pointer;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;color:#333;line-height:1.4;}
+.opt:hover{background:#EFF7F4;border-color:#1A6B5A;}
+.opt.sel{background:#E5F4EF;border-color:#1A6B5A;color:#1a2e1e;font-weight:700;}
+.opt.ok{background:#E5F4EF;border-color:#1A6B5A;color:#1a2e1e;font-weight:700;}
+.opt.no{background:#FFF0F0;border-color:#C0392B;color:#7B1010;font-weight:700;}
+.opt-k{font-weight:900;color:#1A6B5A;flex-shrink:0;min-width:18px;}
+.opt-k.no-k{color:#C0392B;}
+.pill{border-radius:100px;padding:3px 10px;font-size:12px;font-weight:700;display:inline-block;}
+.streak{background:#FAEEDA;color:#854F0B;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700;}
+.pgbar{background:#BFD9D0;border-radius:100px;height:6px;overflow:hidden;margin-bottom:12px;}
+.pgfill{height:100%;background:#1A6B5A;border-radius:100px;transition:width 0.3s;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.stat-cell{background:#EFF7F4;border-radius:8px;padding:10px;text-align:center;}
+.stat-num{font-size:17px;font-weight:900;color:#1A6B5A;margin:4px 0 0;}
+.bar-w{background:#e0e0e0;border-radius:100px;height:8px;overflow:hidden;}
+.bar-f{height:100%;border-radius:100px;transition:width 0.5s;}
+.fb-ok{background:#F0FFF4;border:1px solid #A0D8B0;border-radius:10px;padding:14px;margin-bottom:12px;}
+.fb-no{background:#FFF8F0;border:1px solid #FFD4A0;border-radius:10px;padding:14px;margin-bottom:12px;}
+.recap-row{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid #E0F0EA;}
+.recap-row:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const SK="english_tutor_v1",QPS=8;
+
+const TOPICS={
+  comprehension:{label:"Comprehension",short:"📖",hex:"#185FA5",desc:"Understanding what the text explicitly says — main ideas, details, sequencing"},
+  inference:{label:"Inference",short:"🔍",hex:"#534AB7",desc:"Reading between the lines — what the author implies but doesn't state directly"},
+  literaryTechniques:{label:"Literary techniques",short:"✍️",hex:"#1A6B5A",desc:"Naming devices: simile, metaphor, personification, alliteration, onomatopoeia and more"},
+  effectOnReader:{label:"Effect on reader",short:"💫",hex:"#993C1D",desc:"Explaining what a technique does to the reader and why the author chose it"},
+  vocabulary:{label:"Vocabulary",short:"💬",hex:"#854F0B",desc:"Meaning in context, connotations, word choice and language effect"},
+  grammar:{label:"Grammar",short:"📝",hex:"#3C3489",desc:"Parts of speech, sentence types, punctuation and tense"}
+};
+
+const TMPL=["comprehension","comprehension","inference","inference","literaryTechniques","effectOnReader","vocabulary","grammar"];
+
+const dT=()=>({level:1,strength:0,lastPracticed:null,totalCorrect:0,totalAnswered:0});
+const DEF=()=>({topics:Object.fromEntries(Object.keys(TOPICS).map(k=>[k,dT()])),sessions:[],totalSessions:0,streak:0,lastSessionDate:null,totalCorrect:0,totalAnswered:0});
+
+function decay(p){
+  const now=Date.now();
+  Object.keys(p.topics).forEach(k=>{
+    const t=p.topics[k];
+    if(t.lastPracticed){const d=(now-new Date(t.lastPracticed).getTime())/86400000;if(d>1)t.strength=Math.max(0,+(t.strength-0.12*Math.floor(d)).toFixed(2));}
+  });
+  return p;
+}
+
+function shuf(){return[...TMPL].sort(()=>Math.random()-0.5);}
+function sc(s){if(s===0)return"#888";if(s<0.35)return"#A32D2D";if(s<0.65)return"#854F0B";return"#1A6B5A";}
+function sl(s){if(s===0)return"Not started";if(s<0.35)return"Needs work";if(s<0.65)return"Getting there";if(s<0.85)return"Good";return"Strong";}
+function ta(d){if(!d)return"never";const days=Math.floor((Date.now()-new Date(d).getTime())/86400000);if(days===0)return"today";if(days===1)return"yesterday";return days+"d ago";}
+
+const SYS=`You are a Year 6 English tutor for NSW Australia. The student is a strong reader but needs to develop academic comprehension and literary analysis skills for school exams and NAPLAN.
+
+Write ORIGINAL passages — never quote from copyrighted books or published works. Create engaging content a curious 11-12 year old would enjoy: vivid narratives, interesting facts, real-world scenarios.
+
+RESPOND ONLY WITH VALID JSON — no markdown, no extra text:
+{
+  "passage": "Your original 2-5 sentence passage (or a single interesting sentence for grammar questions)",
+  "question": "The question",
+  "options": {"A": "option text", "B": "option text", "C": "option text", "D": "option text"},
+  "correct": "B",
+  "explanation": "2-3 warm, clear sentences explaining why the answer is correct. Use correct literary or grammar terminology. Reference specific words or phrases from the passage."
+}`;
+
+const PR={
+  comprehension:l=>`Year 6 comprehension question, difficulty ${Math.round(l)}/5.
+L1-2: Retrieve explicit information stated directly in the text. L3: Identify main idea or paraphrase. L4: Connect ideas across the passage. L5: Synthesise complex or multi-part information.
+Use a mix of text types — narrative fiction, informational (science/nature/history), or persuasive. The answer must come FROM the text, not from inference. Make 3 distractors plausible.`,
+
+  inference:l=>`Year 6 inference question, difficulty ${Math.round(l)}/5.
+L1-2: Obvious character emotion signalled by clear physical details. L3: Character motivation or atmosphere. L4: Implied meaning — what the author suggests but doesn't state. L5: Subtext, tone, dramatic irony, or ambiguous meaning.
+Write vivid narrative fiction with a character in a situation. The correct answer CANNOT be directly found in the text — it must be worked out. All 4 options should be plausible to create real challenge.`,
+
+  literaryTechniques:l=>`Year 6 literary techniques identification question, difficulty ${Math.round(l)}/5.
+L1-2: Identify an obvious simile (using like/as) or metaphor. L3: Personification, alliteration, or onomatopoeia. L4: Hyperbole, imagery, or symbolism. L5: Multiple or subtle techniques used together.
+The question should ask the student to NAME the technique used. All 4 options must be real literary terms. Use metalanguage correctly in your explanation.`,
+
+  effectOnReader:l=>`Year 6 "effect on the reader" question, difficulty ${Math.round(l)}/5.
+L1-2: What simple effect does a technique create — funny/sad/tense? L3: What mood or atmosphere does it build? L4: Why did the author choose this technique — what does it add? L5: Evaluate the effectiveness of a technique or compare two choices.
+Write a passage with a clear, deliberate technique. Ask WHAT EFFECT it has OR WHY the author used it. This tests higher-order thinking — not just what the text says, but how and why.`,
+
+  vocabulary:l=>`Year 6 vocabulary in context question, difficulty ${Math.round(l)}/5.
+L1-2: Common word with very clear context clues. L3: Less familiar word or a word with multiple meanings. L4: Why the author chose THIS word — connotation or tone. L5: Sophisticated vocabulary, figurative or nuanced meaning.
+Put the target word in bold in the passage. Ask what it means in context OR why the author chose it rather than a simpler alternative.`,
+
+  grammar:l=>`Year 6 grammar question, difficulty ${Math.round(l)}/5.
+L1-2: Identify a noun, verb, or adjective in a sentence. L3: Adverb, pronoun, conjunction, or preposition. L4: Types of sentences (simple/compound/complex), independent and subordinate clauses. L5: Punctuation rules (colon/semicolon/apostrophe), verb tense, or passive vs active voice.
+Write a clear sentence or short passage. Identify or underline the target word/phrase. Use correct grammatical terminology throughout your explanation.`
+};
+
+const FB={
+  comprehension:{passage:"The mantis shrimp has the most complex eyes in the animal kingdom, with sixteen types of colour receptors compared to just three in humans. It can detect ultraviolet light, infrared, and forms of polarised light invisible to us. Despite this extraordinary vision, scientists have discovered that mantis shrimps are actually quite poor at distinguishing between similar colours.",question:"According to the passage, how many types of colour receptors does a mantis shrimp have?",options:{A:"Three, the same as humans",B:"Thirteen more than humans",C:"Sixteen",D:"An unknown number"},correct:"C",explanation:"The passage states directly: 'sixteen types of colour receptors.' This is explicit information retrieval — the answer is right there in the text. For comprehension questions, always check whether the answer is stated outright before looking for it elsewhere."},
+  inference:{passage:"Priya read the message three times. She set her phone face-down on the table. For a long moment she stared at nothing, then picked up her pen and very carefully crossed her best friend's name off the party list.",question:"What can we infer about Priya's feelings toward her friend?",options:{A:"She is excited to see her friend at the party",B:"She has forgiven her friend for something",C:"She is hurt or angry about something her friend did",D:"She forgot to add her friend to the list earlier"},correct:"C",explanation:"The clues build a picture of hurt: reading a message multiple times (absorbing something difficult), turning the phone face-down (not wanting to look at it), staring at nothing (shock or pain), then deliberately crossing out the name (a deliberate act, not accidental). None of this is stated — you have to read the emotional truth from the physical details."},
+  literaryTechniques:{passage:"The old cathedral was a stone giant sleeping in the city square, its towers reaching like fingers toward a pale winter sky.",question:"Which literary technique is used in this sentence?",options:{A:"Onomatopoeia — words that sound like what they describe",B:"Alliteration — repetition of the same sound at the start of words",C:"Personification — giving human or living qualities to a non-human thing",D:"Hyperbole — a deliberate exaggeration to create effect"},correct:"C",explanation:"'A stone giant sleeping' gives the cathedral a human form and activity (sleeping), and 'reaching like fingers' gives the towers human body parts. Giving human qualities to non-human things is personification. It makes the cathedral feel ancient and alive, as if it has its own presence in the city."},
+  effectOnReader:{passage:"She had not eaten in two days. The coins in her pocket totalled forty-three cents. Outside the bakery window, the warm light and the smell of fresh bread felt like a kind of cruelty.",question:"What effect does the final phrase 'felt like a kind of cruelty' create?",options:{A:"It makes the reader laugh at the situation",B:"It creates a sense of the character's desperation and the unfairness of her situation",C:"It tells us the baker is deliberately being unkind",D:"It suggests the character dislikes bread"},correct:"B",explanation:"The word 'cruelty' is powerful — it frames something ordinary (bread smell, warm light) as something painful because of her circumstances. The author built up her hunger and poverty first, so this phrase lands with emotional weight. It makes the reader feel the injustice of her situation without stating it directly. Analysing effect means asking: why does this word choice make me feel something, and what did the author do to set it up?"},
+  vocabulary:{passage:"The explorer described the canyon as **immense** — a wound in the earth so vast that the opposite wall shimmered and dissolved into haze.",question:"What does the word 'immense' most likely mean in this passage?",options:{A:"Dark and threatening",B:"Ancient and mysterious",C:"Extremely large",D:"Dangerous and deep"},correct:"C",explanation:"Context clues: 'so vast', 'the opposite wall shimmered and dissolved into haze' — these all point to extraordinary size. Immense means very large indeed. When you see an unknown word, look at the words and phrases around it — the author almost always gives you enough clues to work it out."},
+  grammar:{passage:"The exhausted climbers finally reached the summit after their long and treacherous journey.",question:"What type of word is 'exhausted' in this sentence?",options:{A:"A noun — it names a thing or person",B:"A verb — it describes an action",C:"An adjective — it describes the climbers",D:"An adverb — it describes how they climbed"},correct:"C",explanation:"'Exhausted' describes the climbers — it tells us what they are like. Words that describe nouns (people, places, things) are adjectives. Note: 'exhausted' can also be a verb in other sentences (e.g. 'They exhausted their supplies'), but here it is placed before a noun and tells us about their condition, making it an adjective."}
+};
+
+const CP=["Brilliant!","Exactly right!","You got it!","Well done!","Spot on!"];
+const WP=["Good try — let's look at this together.","Not quite — great one to learn from.","Nearly there!","Let's work through this one."];
+
+async function genQ(t,l){
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":getKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:700,system:SYS,messages:[{role:"user",content:PR[t](l)}]})});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    const txt=(d.content||[]).find(b=>b.type==="text")?.text||"";
+    return JSON.parse(txt.replace(/```json|```/g,"").trim());
+  }catch{return null;}
+}
+
+const AK='tutor_api_key';
+function getKey(){return localStorage.getItem(AK)||'';}
+function saveKey(k){localStorage.setItem(AK,k.trim());}
+function loadData(){try{const s=localStorage.getItem(SK);return s?decay(JSON.parse(s)):DEF();}catch{return DEF();}}
+function saveData(p){try{localStorage.setItem(SK,JSON.stringify(p));}catch{}}
+
+let P=loadData(),V="welcome",cQ=null,selOpt=null,qi=0,fd=null,sres=null,sd=null;
+
+function spin(){return`<div style="display:flex;gap:8px;justify-content:center;padding:24px;">${[0,.2,.4].map(d=>`<div class="dot" style="animation:pu 1.2s ease ${d}s infinite;"></div>`).join("")}</div>`;}
+function pill(t){const tp=TOPICS[t];return`<span class="pill" style="background:${tp.hex}22;color:${tp.hex};">${tp.label}</span>`;}
+function render(){const el=document.getElementById("root");if(!el)return;const fns={setup:rSetup,welcome:rW,loading:rL,question:rQ,feedback:rF,complete:rC,dashboard:rD};el.innerHTML=(fns[V]||rW)();}
+
+function rW(){
+  const isF=P.totalSessions===0;
+  const pct=P.totalAnswered>0?Math.round(P.totalCorrect/P.totalAnswered*100):0;
+  const srt=Object.entries(P.topics).filter(([,t])=>t.totalAnswered>0).sort((a,b)=>a[1].strength-b[1].strength);
+  const tip=srt.length?`💡 Focus today: <strong>${TOPICS[srt[0][0]].label}</strong> needs the most attention.`:`💡 8 questions per session: comprehension, inference, literary techniques, effect on reader, vocabulary, and grammar.`;
+  return`<div class="card">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:36px;margin-bottom:8px;">📚</div>
+      <h1 class="h1">${isF?"Ready to start?":"Welcome back!"}</h1>
+      <p class="bd">${isF?"Each session builds the skills exams actually test — not just reading, but analysing and explaining what you've read.":"Building the academic English skills behind great reading."}</p>
+    </div>
+    ${!isF?`<div style="background:#EFF7F4;border-radius:10px;padding:10px 14px;margin-bottom:10px;">
+      <div class="sr"><span class="sm">Sessions done</span><span class="sw">${P.totalSessions}</span></div>
+      <div class="sr"><span class="sm">Accuracy</span><span class="sw" style="color:#1A6B5A;">${pct}%</span></div>
+      <div class="sr"><span class="sm">Streak</span><span class="streak">🔥 ${P.streak} ${P.streak===1?"day":"days"}</span></div>
+    </div>`:""}
+    <div style="background:#EFF7F4;border-radius:10px;padding:10px 14px;margin-bottom:14px;"><p class="sm" style="color:#555;">${tip}</p></div>
+    <button class="bp" onclick="startSess()">Start session →</button>
+    <button class="bs" onclick="V='dashboard';render()">📊 Parent dashboard</button>
+  </div>`;
+}
+
+function rL(){return`<div class="card" style="text-align:center;">${spin()}<p class="bd" style="font-size:13px;margin-top:-8px;">Creating your passage and question...</p></div>`;}
+
+function rQ(){
+  const pr=Math.round((qi/QPS)*100);
+  const opts=Object.entries(cQ.options);
+  return`<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="sm">Q${qi+1} of ${QPS}</span>${pill(cQ.topic)}</div>
+    <div class="pgbar"><div class="pgfill" style="width:${pr}%;"></div></div>
+    <div class="passage">${cQ.passage}</div>
+    <p style="font-size:15px;font-weight:700;color:#1a2e1e;line-height:1.5;margin-bottom:12px;">${cQ.question}</p>
+    ${opts.map(([k,v])=>`<button class="opt${selOpt===k?" sel":""}" onclick="selOpt='${k}';render()">
+      <span class="opt-k">${k}.</span><span>${v}</span>
+    </button>`).join("")}
+    <button class="bp" onclick="doSub()" style="margin-top:4px;" ${!selOpt?"disabled":""}>Check my answer →</button>
+  </div>`;
+}
+
+function rF(){
+  const{ok,question:q,sel,ph}=fd;
+  const opts=Object.entries(q.options);
+  const isLast=qi+1>=QPS;
+  return`<div class="card">
+    <div class="${ok?"fb-ok":"fb-no"}">
+      <p style="font-size:16px;font-weight:900;color:${ok?"#0F6E56":"#9a5c00"};margin:0 0 8px;">${ph}</p>
+      <p class="sm" style="color:#555;line-height:1.6;">${q.explanation}</p>
+    </div>
+    <div class="passage" style="margin-bottom:12px;"><span style="font-size:10px;font-weight:700;color:#1A6B5A;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Re-read in context</span>${q.passage}</div>
+    ${opts.map(([k,v])=>{
+      const isOk=k===q.correct,isSel=k===sel,isWrong=isSel&&!isOk;
+      return`<div class="opt${isOk?" ok":isWrong?" no":""}" style="cursor:default;margin-bottom:6px;">
+        <span class="opt-k${isWrong?" no-k":""}">${k}.</span><span style="flex:1;">${v}</span>
+        ${isOk?'<span style="color:#1A6B5A;font-size:14px;flex-shrink:0;">✓</span>':""}
+        ${isWrong?'<span style="color:#C0392B;font-size:14px;flex-shrink:0;">✗</span>':""}
+      </div>`;
+    }).join("")}
+    <button class="bp" onclick="nxt()" style="margin-top:8px;">${isLast?"See my results →":"Next question →"}</button>
+  </div>`;
+}
+
+function rC(){
+  const{score,total,questions,streak}=sres;
+  const pct=Math.round(score/total*100);
+  const st=pct>=80?3:pct>=60?2:1;
+  const msg=pct>=80?"Excellent work — that was a really strong session.":pct>=60?"Good effort — real analytical skills being built.":"Every session teaches you something new. You showed up and that counts.";
+  return`<div class="card">
+    <div style="text-align:center;margin-bottom:12px;">
+      <div style="font-size:24px;letter-spacing:4px;margin-bottom:6px;">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
+      <h1 class="h1">Session complete!</h1><p class="bd">${msg}</p>
+    </div>
+    <div style="background:#EFF7F4;border-radius:10px;padding:10px 14px;margin-bottom:10px;">
+      <div class="sr"><span class="sm">Score</span><span style="font-weight:900;font-size:18px;color:#1A6B5A;">${score}/${total}</span></div>
+      <div class="sr"><span class="sm">Accuracy</span><span class="sw">${pct}%</span></div>
+      <div class="sr"><span class="sm">Streak</span><span class="streak">🔥 ${streak} days</span></div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Recap</p>
+      ${questions.map(q=>`<div class="recap-row">
+        <span style="color:${q.isCorrect?"#1A6B5A":"#9a5c00"};font-size:13px;flex-shrink:0;margin-top:1px;">${q.isCorrect?"✓":"✗"}</span>
+        <div><span style="background:${TOPICS[q.topic].hex}22;color:${TOPICS[q.topic].hex};border-radius:100px;padding:1px 7px;font-size:10px;font-weight:700;margin-right:4px;">${TOPICS[q.topic].label}</span><span class="sm" style="color:#555;">${q.question.length>60?q.question.slice(0,60)+"…":q.question}</span></div>
+      </div>`).join("")}
+    </div>
+    <button class="bp" onclick="V='welcome';render()">Back to home</button>
+    <button class="bs" onclick="V='dashboard';render()">📊 Parent dashboard</button>
+  </div>`;
+}
+
+function rD(){
+  const pct=P.totalAnswered>0?Math.round(P.totalCorrect/P.totalAnswered*100):0;
+  const srtT=Object.entries(P.topics).sort((a,b)=>a[1].strength-b[1].strength);
+  const sess=[...P.sessions].reverse().slice(0,7);
+  const bW=32,gap=10,cH=54;
+  const bars=sess.map((s,i)=>{
+    const ps=s.total>0?Math.round(s.score/s.total*100):0;
+    const h=Math.max(4,Math.round((ps/100)*(cH-4)));
+    const x=i*(bW+gap);
+    const col=ps>=80?"#1A6B5A":ps>=60?"#854F0B":"#A32D2D";
+    const dl=["Su","Mo","Tu","We","Th","Fr","Sa"][new Date(s.date).getDay()];
+    return`<rect x="${x}" y="${cH-h}" width="${bW}" height="${h}" rx="4" fill="${col}" opacity="0.8"/>
+      <text x="${x+bW/2}" y="${cH+13}" text-anchor="middle" font-size="10" fill="#888">${dl}</text>
+      <text x="${x+bW/2}" y="${cH-h-3}" text-anchor="middle" font-size="9" fill="${col}">${ps}%</text>`;
+  }).join("");
+  const svgW=Math.max(1,sess.length)*(bW+gap);
+  const chart=sess.length>0?`<svg width="${svgW}" height="${cH+20}" style="display:block;margin:0 auto;overflow:visible;">${bars}</svg>`:`<p class="sm" style="text-align:center;padding:12px 0;">Complete a session to see the chart</p>`;
+  const wkS=P.sessions.filter(s=>(Date.now()-new Date(s.date).getTime())<604800000);
+  const wkA=wkS.length?Math.round(wkS.reduce((a,s)=>a+s.score/s.total,0)/wkS.length*100):0;
+  const ins=[];
+  const needs=srtT.filter(([,t])=>t.totalAnswered>0&&t.strength<0.5);
+  const stale=srtT.filter(([,t])=>t.lastPracticed&&(Date.now()-new Date(t.lastPracticed).getTime())>172800000);
+  const never=srtT.filter(([,t])=>!t.lastPracticed);
+  if(needs.length)ins.push(`⚠️ <strong>${TOPICS[needs[0][0]].label}</strong> is weakest — sessions automatically prioritise it`);
+  if(stale.length)ins.push(`⏰ <strong>${TOPICS[stale[0][0]].label}</strong> last practiced ${ta(stale[0][1].lastPracticed)} — strength is decaying`);
+  if(P.streak>=3)ins.push(`🔥 ${P.streak}-day streak — excellent consistency`);
+  if(never.length&&P.totalSessions>2)ins.push(`📋 <strong>${TOPICS[never[0][0]].label}</strong> hasn't appeared yet — it will come up in future sessions`);
+  if(!ins.length)ins.push("Complete a few sessions to see personalised insights.");
+
+  const keyNote=`<div style="background:#EFF7F4;border-radius:8px;padding:10px 12px;margin-top:8px;"><p class="sm" style="color:#1A6B5A;font-weight:700;margin-bottom:4px;">What the tutor is building:</p><p class="sm" style="color:#555;line-height:1.5;">Literary techniques → inference → effect on reader is the progression from naming to analysing to evaluating. If naming techniques (literary techniques) is strong but effect on reader is weak, that's the analytical gap to focus on.</p></div>`;
+
+  return`<div style="width:100%;max-width:480px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <button onclick="V='welcome';render()" style="background:none;border:none;cursor:pointer;color:#888;font-size:22px;padding:0;">←</button>
+      <h1 class="h1" style="margin:0;">Parent dashboard</h1>
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Overview</p>
+      <div class="stat-grid">
+        ${[["Sessions",P.totalSessions],["Accuracy",pct+"%"],["Streak",P.streak+"d"]].map(([l,v])=>`<div class="stat-cell"><p class="sm">${l}</p><p class="stat-num">${v}</p></div>`).join("")}
+      </div>
+      ${wkS.length?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #E0F0EA;display:flex;justify-content:space-between;"><span class="sm">This week: ${wkS.length} sessions</span><span class="sm" style="font-weight:700;color:#1A6B5A;">${wkA}% avg</span></div>`:""}
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Topic strength</p>
+      ${srtT.map(([k,t])=>{
+        const top=TOPICS[k];const pB=Math.round(t.strength*100);
+        const ac=t.totalAnswered>0?Math.round(t.totalCorrect/t.totalAnswered*100):null;const col=sc(t.strength);
+        return`<div style="margin-bottom:13px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;">
+            <span style="font-size:13px;font-weight:700;color:#1a2e1e;">${top.short} ${top.label}</span>
+            <span class="sm">${ac!==null?`${ac}% · L${t.level} · ${ta(t.lastPracticed)}`:"not started"}</span>
+          </div>
+          <div class="bar-w"><div class="bar-f" style="width:${pB}%;background:${col};"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:2px;">
+            <span style="font-size:10px;color:${col};">${sl(t.strength)}</span>
+            <span style="font-size:10px;color:#aaa;">${pB}%</span>
+          </div>
+          <p style="font-size:10px;color:#bbb;margin-top:2px;">${top.desc}</p>
+        </div>`;
+      }).join("")}
+      ${keyNote}
+      <p class="sm" style="color:#aaa;line-height:1.4;margin-top:8px;">Strength decays daily when topics aren't practiced. Green = strong, amber = slipping, red = needs work.</p>
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Recent sessions</p>
+      ${chart}
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Insights</p>
+      ${ins.map(i=>`<p class="sm" style="color:#555;margin-bottom:6px;line-height:1.5;">${i}</p>`).join("")}
+    </div>
+    <button class="bs" onclick="if(confirm('Change API key?')){localStorage.removeItem('tutor_api_key');V='setup';render();}">🔑 Update API key</button>
+    <button class="bs" onclick="if(confirm('Reset all progress? This cannot be undone.')){P=DEF();saveData(P);V='welcome';render();}">Reset all progress</button>
+  </div>`;
+}
+
+function rSetup(){
+  return `<div class="card">
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:40px;margin-bottom:10px;">🔑</div>
+      <h1 class="h1">One-time setup</h1>
+      <p class="bd">This only needs to be done once. Enter the Anthropic API key — it will be saved on this device only.</p>
+    </div>
+    <label class="sm" style="display:block;margin-bottom:6px;">Anthropic API Key</label>
+    <input id="ki" type="password" placeholder="sk-ant-api03-..." style="width:100%;border:1px solid #BFD9D0;border-radius:10px;padding:12px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;display:block;margin-bottom:12px;background:#F5F9F7;">
+    <button class="bp" onclick="var k=document.getElementById('ki').value.trim();if(k.startsWith('sk-')){saveKey(k);P=loadData();V='welcome';render();}else{alert('Please enter a valid API key — it should start with sk-');}">Save & Start →</button>
+  </div>`;
+}
+async function startSess(){
+  sd={questions:[],correct:0,queue:shuf(),bt:Object.fromEntries(Object.keys(TOPICS).map(k=>[k,{c:0,t:0}]))};
+  await fetchQ(0);
+}
+async function fetchQ(idx){
+  V="loading";render();selOpt=null;
+  const tp=sd.queue[idx];const lv=P.topics[tp].level;
+  const q=await genQ(tp,lv);
+  cQ=q?{...q,topic:tp}:{...FB[tp],topic:tp};
+  qi=idx;V="question";render();
+}
+function doSub(){
+  if(!selOpt)return;
+  const ok=selOpt===cQ.correct;
+  const ph=(ok?CP:WP)[Math.floor(Math.random()*(ok?5:4))];
+  sd.questions.push({...cQ,sel:selOpt,isCorrect:ok});
+  sd.bt[cQ.topic].t++;
+  if(ok){sd.correct++;sd.bt[cQ.topic].c++;}
+  fd={ok,question:cQ,sel:selOpt,ph};
+  V="feedback";render();
+}
+async function nxt(){
+  const n=qi+1;
+  if(n>=QPS)await comp();else await fetchQ(n);
+}
+async function comp(){
+  const today=new Date().toDateString();
+  const yd=new Date(Date.now()-86400000).toDateString();
+  Object.entries(sd.bt).forEach(([k,{c,t}])=>{
+    if(!t)return;
+    const tp=P.topics[k];const pc=c/t;
+    tp.strength=Math.min(1,+(tp.strength+0.15*c).toFixed(2));
+    if(pc>=0.85&&tp.level<5)tp.level=Math.min(5,+(tp.level+0.5).toFixed(1));
+    else if(pc<0.4&&tp.level>1)tp.level=Math.max(1,+(tp.level-0.5).toFixed(1));
+    tp.totalCorrect+=c;tp.totalAnswered+=t;tp.lastPracticed=today;
+  });
+  const ns=(P.lastSessionDate===yd)?P.streak+1:(P.lastSessionDate===today)?P.streak:1;
+  P.sessions=[{date:today,score:sd.correct,total:QPS,bt:sd.bt},...P.sessions].slice(0,14);
+  P.totalSessions++;P.streak=ns;P.lastSessionDate=today;P.totalCorrect+=sd.correct;P.totalAnswered+=QPS;
+  saveData(P);
+  sres={score:sd.correct,total:QPS,questions:sd.questions,streak:ns};
+  V="complete";render();
+}
+
+if(!getKey()){V='setup';}
+render();
+</script>
+</body>
+</html>

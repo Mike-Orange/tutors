@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maths Practice</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#F4F2FF;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 16px;}
+.card{background:#fff;border:1px solid #E0DEFF;border-radius:16px;padding:22px 20px;width:100%;max-width:460px;margin-bottom:10px;}
+.sec{background:#fff;border:1px solid #E0DEFF;border-radius:16px;padding:14px 16px;width:100%;max-width:460px;margin-bottom:10px;}
+.bp{background:#534AB7;color:#EEEDFE;border:none;border-radius:10px;padding:13px 16px;width:100%;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:block;margin-bottom:0;}
+.bp:hover{background:#3C3489;} .bp:disabled{opacity:0.4;cursor:default;}
+.bs{background:transparent;color:#555;border:1px solid #ccc;border-radius:10px;padding:10px 16px;width:100%;font-family:'Nunito',sans-serif;font-size:14px;cursor:pointer;display:block;margin-top:8px;}
+.bs:hover{background:#f5f5f5;}
+.ai{width:100%;border:1px solid #ccc;border-radius:10px;padding:12px;font-family:'Nunito',sans-serif;font-size:20px;font-weight:700;color:#222;background:#F8F7FF;outline:none;text-align:center;display:block;}
+.ai:focus{border-color:#534AB7;}
+h1{font-size:20px;font-weight:900;color:#1a1a2e;margin:0 0 6px;}
+.bd{font-size:14px;color:#666;line-height:1.55;margin:0;}
+.sm{font-size:12px;color:#999;}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0eeff;}
+.sr:last-child{border-bottom:none;}
+.sw{font-weight:700;color:#222;font-size:14px;}
+.dot{width:8px;height:8px;border-radius:50%;background:#534AB7;display:inline-block;}
+@keyframes pu{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+.hint-box{background:#FFF8F0;border:1px solid #FFD4A0;border-radius:10px;padding:10px 12px;margin-top:8px;}
+.fb-ok{background:#F0FFF4;border:1px solid #A0D8B0;border-radius:10px;padding:14px;margin-bottom:12px;}
+.fb-no{background:#FFF8F0;border:1px solid #FFD4A0;border-radius:10px;padding:14px;margin-bottom:12px;}
+.pill{border-radius:100px;padding:3px 10px;font-size:12px;font-weight:700;display:inline-block;}
+.streak{background:#FAEEDA;color:#854F0B;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700;}
+.pgbar{background:#E0DEFF;border-radius:100px;height:6px;overflow:hidden;margin-bottom:12px;}
+.pgfill{height:100%;background:#534AB7;border-radius:100px;transition:width 0.3s;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.stat-cell{background:#F4F2FF;border-radius:8px;padding:10px;text-align:center;}
+.stat-num{font-size:17px;font-weight:900;color:#534AB7;margin:4px 0 0;}
+.bar-wrap{background:#eee;border-radius:100px;height:8px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:100px;transition:width 0.5s;}
+.recap-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #f0eeff;}
+.recap-row:last-child{border-bottom:none;}
+#root{width:100%;display:flex;flex-direction:column;align-items:center;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const SK="maths_tutor_v3",QPS=10;
+const TOPICS={timesTables:{label:"Times tables",short:"×",hex:"#534AB7",f:true},division:{label:"Division",short:"÷",hex:"#185FA5",f:true},addition:{label:"Addition",short:"+",hex:"#0F6E56",f:true},subtraction:{label:"Subtraction",short:"−",hex:"#854F0B",f:true},fractions:{label:"Fractions",short:"½",hex:"#993C1D",f:false},wordProblems:{label:"Word problems",short:"📖",hex:"#3C3489",f:false}};
+const TMPL=["timesTables","timesTables","timesTables","division","division","addition","subtraction","fractions","fractions","wordProblems"];
+const dT=()=>({level:1,strength:0,lastPracticed:null,totalCorrect:0,totalAnswered:0});
+const DEF=()=>({topics:Object.fromEntries(Object.keys(TOPICS).map(k=>[k,dT()])),sessions:[],totalSessions:0,streak:0,lastSessionDate:null,totalCorrect:0,totalAnswered:0});
+
+function decay(p){const now=Date.now();Object.keys(p.topics).forEach(k=>{const t=p.topics[k];if(t.lastPracticed){const d=(now-new Date(t.lastPracticed).getTime())/86400000;if(d>1)t.strength=Math.max(0,+(t.strength-0.12*Math.floor(d)).toFixed(2));}});return p;}
+function shuf(){return[...TMPL].sort(()=>Math.random()-0.5);}
+function cl(s){return String(s).trim().toLowerCase().replace(/\s+/g,"").replace(/[$,]/g,"");}
+function chk(u,q){if(cl(u)===cl(q.answer))return true;if((q.acceptableAnswers||[]).some(a=>cl(a)===cl(u)))return true;const uN=parseFloat(String(u).replace(/[$,]/g,"")),cN=parseFloat(String(q.answer).replace(/[$,]/g,""));if(!isNaN(uN)&&!isNaN(cN))return Math.abs(uN-cN)<0.01;return false;}
+function sc(s){if(s===0)return"#888";if(s<0.35)return"#A32D2D";if(s<0.65)return"#854F0B";return"#0F6E56";}
+function sl(s){if(s===0)return"Not started";if(s<0.35)return"Needs work";if(s<0.65)return"Getting there";if(s<0.85)return"Good";return"Strong";}
+function ta(d){if(!d)return"never";const days=Math.floor((Date.now()-new Date(d).getTime())/86400000);if(days===0)return"today";if(days===1)return"yesterday";return days+"d ago";}
+
+const SYS=`Warm patient maths tutor Year 6 NSW Australia. Student loves stories, finds maths hard. Use real-world contexts.\nRESPOND ONLY VALID JSON: {"question":"...","hint":"strategy not answer","answer":"simple string","acceptableAnswers":["equivalents"],"explanation":"2-3 warm sentences"}`;
+const PR={timesTables:l=>`Times tables Q diff ${Math.round(l)}/5. L1-2:2x,5x,10x. L3:3x,4x,6x. L4:7x,8x,9x. L5:mixed/2-digit×1-digit. Story context.`,division:l=>`Division Q diff ${Math.round(l)}/5. L1-2:÷2,5,10. L3:÷3,4,6. L4:÷7,8,9 or remainders. L5:2-digit÷1-digit. Sharing scenario.`,addition:l=>`Addition Q diff ${Math.round(l)}/5. L1:single+single. L2:2d+1d. L3:2d+2d carry. L4:3d+2d. L5:large/decimals.`,subtraction:l=>`Subtraction Q diff ${Math.round(l)}/5. L1:within 20. L2:2d−1d borrow. L3:2d−2d. L4:3d−2d. L5:large/decimals.`,fractions:l=>`Fractions/decimals Q diff ${Math.round(l)}/5. L1:id fractions. L2:equiv,fraction of qty. L3:add/sub same denom. L4:mixed numbers,convert. L5:unlike denom/pct. Real context.`,wordProblems:l=>`Word problem diff ${Math.round(l)}/5 Yr6. L1-2:1-step whole. L3:2-step. L4:fractions/money. L5:multi-step pct. Student loves stories—animals,books,baking,adventures. 1 paragraph.`};
+const FB={timesTables:{question:"What is 8 × 7?",hint:"Count in 7s: 7, 14, 21, 28, 35, 42, 49, 56",answer:"56",acceptableAnswers:["56"],explanation:"8 × 7 = 56. Trick: 5, 6, 7, 8 — the answer 56 appears just before 78!"},division:{question:"48 ÷ 6 = ?",hint:"How many groups of 6 fit into 48? Count up in 6s.",answer:"8",acceptableAnswers:["8"],explanation:"48 ÷ 6 = 8 because 6 × 8 = 48. Division and multiplication are always linked — knowing one helps the other!"},addition:{question:"67 + 48 = ?",hint:"Add the tens first (60+40=100), then the units (7+8=15), then combine.",answer:"115",acceptableAnswers:["115"],explanation:"67 + 48 = 115. Split into tens and units, add each part, then combine. This works for any size number!"},subtraction:{question:"83 − 47 = ?",hint:"Count up from 47: 47→50 is 3, then 50→83 is 33. Add those together.",answer:"36",acceptableAnswers:["36"],explanation:"83 − 47 = 36. Counting up strategy: 47+3=50, 50+33=83, so the answer is 3+33=36."},fractions:{question:"What is ¾ of 24?",hint:"Find ¼ first (24÷4=6), then multiply by 3.",answer:"18",acceptableAnswers:["18"],explanation:"¾ of 24 = 18. To find any fraction: divide by the bottom number (÷4=6), multiply by the top (×3=18)."},wordProblems:{question:"Zara has 3 shelves with 12 books on each. She donates 8 books to the library. How many books does she have left?",hint:"First find the total books (3 lots of 12), then subtract the ones given away.",answer:"28",acceptableAnswers:["28"],explanation:"3 × 12 = 36 books total, then 36 − 8 = 28 books left. Always find the total first, then apply the change."}};
+const CP=["Brilliant!","You got it!","Exactly right!","Well done!","Perfect!"];
+const WP=["Good try — let's see why.","Nearly there!","Not quite — let's look together.","Keep going!"];
+
+async function genQ(t,l){
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":getKey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:500,system:SYS,messages:[{role:"user",content:PR[t](l)}]})});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    const txt=(d.content||[]).find(b=>b.type==="text")?.text||"";
+    return JSON.parse(txt.replace(/```json|```/g,"").trim());
+  }catch{return null;}
+}
+
+// Storage — localStorage since this is a standalone HTML file
+const AK='tutor_api_key';
+function getKey(){return localStorage.getItem(AK)||'';}
+function saveKey(k){localStorage.setItem(AK,k.trim());}
+function loadData(){try{const s=localStorage.getItem(SK);return s?decay(JSON.parse(s)):DEF();}catch{return DEF();}}
+function saveData(p){try{localStorage.setItem(SK,JSON.stringify(p));}catch{}}
+
+let P=loadData(),V="welcome",cQ=null,uA="",sh=false,qi=0,fd=null,sres=null,sd=null;
+
+function spin(){return`<div style="display:flex;gap:8px;justify-content:center;padding:24px;">${[0,.2,.4].map(d=>`<div class="dot" style="animation:pu 1.2s ease ${d}s infinite;"></div>`).join("")}</div>`;}
+function pill(t){const tp=TOPICS[t];return`<span class="pill" style="background:${tp.hex}22;color:${tp.hex};">${tp.label}${tp.f?' ⭐':''}</span>`;}
+
+function render(){
+  const el=document.getElementById("root");
+  if(!el)return;
+  const fns={setup:rSetup,welcome:rW,loading:rL,question:rQ,feedback:rF,complete:rC,dashboard:rD};
+  el.innerHTML=(fns[V]||rW)();
+}
+
+function rW(){
+  const isF=P.totalSessions===0;
+  const pct=P.totalAnswered>0?Math.round(P.totalCorrect/P.totalAnswered*100):0;
+  const srt=Object.entries(P.topics).filter(([,t])=>t.totalAnswered>0).sort((a,b)=>a[1].strength-b[1].strength);
+  const tip=srt.length?`💡 Today's focus: <strong>${TOPICS[srt[0][0]].label}</strong> needs the most work.`:`💡 Every session includes times tables, division, addition, and subtraction — always.`;
+  return`<div class="card">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:36px;margin-bottom:8px;">🧮</div>
+      <h1>${isF?"Ready to start?":"Welcome back!"}</h1>
+      <p class="bd">${isF?"Foundations first — always. Times tables, division, addition and subtraction are in every session.":"Foundations every session. Difficulty adapts as you go."}</p>
+    </div>
+    ${!isF?`<div style="background:#F8F7FF;border-radius:10px;padding:10px 14px;margin-bottom:10px;">
+      <div class="sr"><span class="sm">Sessions done</span><span class="sw">${P.totalSessions}</span></div>
+      <div class="sr"><span class="sm">Accuracy</span><span class="sw" style="color:#534AB7;">${pct}%</span></div>
+      <div class="sr"><span class="sm">Streak</span><span class="streak">🔥 ${P.streak} ${P.streak===1?"day":"days"}</span></div>
+    </div>`:""}
+    <div style="background:#F8F7FF;border-radius:10px;padding:10px 14px;margin-bottom:14px;"><p class="sm" style="color:#555;">${tip}</p></div>
+    <button class="bp" onclick="startSess()">Start session →</button>
+    <button class="bs" onclick="V='dashboard';render()">📊 Parent dashboard</button>
+  </div>`;
+}
+
+function rL(){return`<div class="card" style="text-align:center;">${spin()}<p class="bd" style="font-size:13px;margin-top:-8px;">Getting your question ready...</p></div>`;}
+
+function rQ(){
+  const pr=Math.round((qi/QPS)*100);
+  return`<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="sm">Q${qi+1} of ${QPS}</span>${pill(cQ.topic)}</div>
+    <div class="pgbar"><div class="pgfill" style="width:${pr}%;"></div></div>
+    <div style="background:#F8F7FF;border-radius:10px;padding:14px;margin-bottom:12px;">
+      <p style="font-size:15px;font-weight:700;color:#1a1a2e;line-height:1.6;margin:0;">${cQ.question}</p>
+    </div>
+    <label class="sm" style="display:block;margin-bottom:6px;">Your answer</label>
+    <input id="ai" class="ai" type="text" value="${uA.replace(/"/g,'&quot;')}" placeholder="Type here…" oninput="uA=this.value;var b=document.getElementById('sb');if(b)b.disabled=!this.value.trim();" onkeydown="if(event.key==='Enter')sub()">
+    ${!sh?`<button class="bs" onclick="sh=true;render()">💡 Show a hint</button>`:`<div class="hint-box"><p class="sm" style="color:#9a5c00;"><strong>Hint:</strong> ${cQ.hint}</p></div>`}
+    <button id="sb" class="bp" onclick="sub()" style="margin-top:10px;" ${!uA.trim()?"disabled":""}>Check my answer →</button>
+  </div>`;
+}
+
+function rF(){
+  const{ok,uA:ua,question:q,ph}=fd;const il=qi+1>=QPS;
+  return`<div class="card">
+    <div class="${ok?"fb-ok":"fb-no"}">
+      <p style="font-size:16px;font-weight:900;color:${ok?"#0F6E56":"#9a5c00"};margin:0 0 6px;">${ph}</p>
+      ${!ok?`<p class="sm" style="margin-bottom:6px;color:#555;">You wrote <strong>${ua}</strong> — the answer was <strong>${q.answer}</strong>.</p>`:""}
+      <p class="sm" style="color:#555;line-height:1.5;">${q.explanation}</p>
+    </div>
+    <button class="bp" onclick="nxt()">${il?"See my results →":"Next question →"}</button>
+  </div>`;
+}
+
+function rC(){
+  const{score:sc2,total,questions,streak}=sres;const pct=Math.round(sc2/total*100);const st=pct>=80?3:pct>=60?2:1;
+  const msg=pct>=80?"Strong session — real progress today.":pct>=60?"Good effort. Skills are building.":"Showing up is the hardest part — and you did it.";
+  return`<div class="card">
+    <div style="text-align:center;margin-bottom:12px;">
+      <div style="font-size:24px;letter-spacing:4px;margin-bottom:6px;">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
+      <h1>Session complete!</h1><p class="bd">${msg}</p>
+    </div>
+    <div style="background:#F8F7FF;border-radius:10px;padding:10px 14px;margin-bottom:10px;">
+      <div class="sr"><span class="sm">Score</span><span style="font-weight:900;font-size:18px;color:#534AB7;">${sc2}/${total}</span></div>
+      <div class="sr"><span class="sm">Accuracy</span><span class="sw">${pct}%</span></div>
+      <div class="sr"><span class="sm">Streak</span><span class="streak">🔥 ${streak} days</span></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Recap</p>
+      ${questions.map(q=>`<div class="recap-row"><span style="color:${q.isCorrect?"#0F6E56":"#9a5c00"};font-size:13px;flex-shrink:0;">${q.isCorrect?"✓":"✗"}</span><span class="sm" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${q.question}</span></div>`).join("")}
+    </div>
+    <button class="bp" onclick="V='welcome';render()">Back to home</button>
+    <button class="bs" onclick="V='dashboard';render()">📊 Parent dashboard</button>
+  </div>`;
+}
+
+function rD(){
+  const pct=P.totalAnswered>0?Math.round(P.totalCorrect/P.totalAnswered*100):0;
+  const srtT=Object.entries(P.topics).sort((a,b)=>a[1].strength-b[1].strength);
+  const sess=[...P.sessions].reverse().slice(0,7);
+  const bW=32,gap=10,cH=54;
+  const bars=sess.map((s,i)=>{const ps=s.total>0?Math.round(s.score/s.total*100):0;const h=Math.max(4,Math.round((ps/100)*(cH-4)));const x=i*(bW+gap);const col=ps>=80?"#0F6E56":ps>=60?"#854F0B":"#A32D2D";const dl=["Su","Mo","Tu","We","Th","Fr","Sa"][new Date(s.date).getDay()];return`<rect x="${x}" y="${cH-h}" width="${bW}" height="${h}" rx="4" fill="${col}" opacity="0.8"/><text x="${x+bW/2}" y="${cH+13}" text-anchor="middle" font-size="10" fill="#888">${dl}</text><text x="${x+bW/2}" y="${cH-h-3}" text-anchor="middle" font-size="9" fill="${col}">${ps}%</text>`;}).join("");
+  const svgW=Math.max(1,sess.length)*(bW+gap);
+  const chart=sess.length>0?`<svg width="${svgW}" height="${cH+20}" style="display:block;margin:0 auto;overflow:visible;">${bars}</svg>`:`<p class="sm" style="text-align:center;padding:12px 0;">Complete a session to see the chart</p>`;
+  const wkS=P.sessions.filter(s=>(Date.now()-new Date(s.date).getTime())<604800000);
+  const wkA=wkS.length?Math.round(wkS.reduce((a,s)=>a+s.score/s.total,0)/wkS.length*100):0;
+  const ins=[];
+  const needs=srtT.filter(([,t])=>t.totalAnswered>0&&t.strength<0.5);
+  const stale=srtT.filter(([,t])=>t.lastPracticed&&(Date.now()-new Date(t.lastPracticed).getTime())>172800000);
+  if(needs.length)ins.push(`⚠️ <strong>${TOPICS[needs[0][0]].label}</strong> is weakest — sessions already prioritise it`);
+  if(stale.length)ins.push(`⏰ <strong>${TOPICS[stale[0][0]].label}</strong> last practiced ${ta(stale[0][1].lastPracticed)} — strength decaying`);
+  if(P.streak>=3)ins.push(`🔥 ${P.streak}-day streak — great consistency`);
+  if(!ins.length)ins.push("Complete a few sessions to see personalised insights.");
+  return`<div style="width:100%;max-width:460px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <button onclick="V='welcome';render()" style="background:none;border:none;cursor:pointer;color:#888;font-size:22px;padding:0;">←</button>
+      <h1 style="margin:0;">Parent dashboard</h1>
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Overview</p>
+      <div class="stat-grid">
+        ${[["Sessions",P.totalSessions],["Accuracy",pct+"%"],["Streak",P.streak+"d"]].map(([l,v])=>`<div class="stat-cell"><p class="sm">${l}</p><p class="stat-num">${v}</p></div>`).join("")}
+      </div>
+      ${wkS.length?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #f0eeff;display:flex;justify-content:space-between;"><span class="sm">This week: ${wkS.length} sessions</span><span class="sm" style="font-weight:700;color:#534AB7;">${wkA}% avg</span></div>`:""}
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Topic strength</p>
+      ${srtT.map(([k,t])=>{const top=TOPICS[k];const pB=Math.round(t.strength*100);const ac=t.totalAnswered>0?Math.round(t.totalCorrect/t.totalAnswered*100):null;const col=sc(t.strength);return`<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;"><span style="font-size:13px;font-weight:700;color:#1a1a2e;">${top.short} ${top.label}${top.f?' <span style="font-size:10px;font-weight:400;color:#aaa;">foundation</span>':''}</span><span class="sm">${ac!==null?`${ac}% · L${t.level} · ${ta(t.lastPracticed)}`:"not started"}</span></div><div class="bar-wrap"><div class="bar-fill" style="width:${pB}%;background:${col};"></div></div><div style="display:flex;justify-content:space-between;margin-top:2px;"><span style="font-size:10px;color:${col};">${sl(t.strength)}</span><span style="font-size:10px;color:#aaa;">${pB}%</span></div></div>`;}).join("")}
+      <p class="sm" style="color:#aaa;line-height:1.4;margin-top:6px;">Strength decays daily when topics aren't practiced. Green = strong, amber = slipping, red = needs work.</p>
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Recent sessions</p>
+      ${chart}
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Insights</p>
+      ${ins.map(i=>`<p class="sm" style="color:#555;margin-bottom:6px;line-height:1.5;">${i}</p>`).join("")}
+    </div>
+    <button class="bs" onclick="if(confirm('Change API key?')){localStorage.removeItem('tutor_api_key');V='setup';render();}">🔑 Update API key</button>
+    <button class="bs" onclick="if(confirm('Reset all progress? This cannot be undone.')){P=DEF();saveData(P);V='welcome';render();}">Reset all progress</button>
+  </div>`;
+}
+
+function rSetup(){
+  return `<div class="card">
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:40px;margin-bottom:10px;">🔑</div>
+      <h1 style="font-size:20px;font-weight:900;color:#1a1a2e;margin:0 0 8px;">One-time setup</h1>
+      <p style="font-size:14px;color:#666;line-height:1.55;">This only needs to be done once. Enter the Anthropic API key — it will be saved on this device only.</p>
+    </div>
+    <label style="font-size:12px;color:#999;display:block;margin-bottom:6px;">Anthropic API Key</label>
+    <input id="ki" type="password" placeholder="sk-ant-api03-..." style="width:100%;border:1px solid #ccc;border-radius:10px;padding:12px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;display:block;margin-bottom:12px;background:#F8F7FF;">
+    <button class="bp" onclick="var k=document.getElementById('ki').value.trim();if(k.startsWith('sk-')){saveKey(k);P=loadData();if(!getKey()){V='setup';}else{V='welcome';}render();}else{alert('Please enter a valid API key — it should start with sk-');}">Save & Start →</button>
+  </div>`;
+}
+async function startSess(){sd={questions:[],correct:0,queue:shuf(),bt:Object.fromEntries(Object.keys(TOPICS).map(k=>[k,{c:0,t:0}]))};await fetchQ(0);}
+async function fetchQ(idx){V="loading";render();sh=false;uA="";const tp=sd.queue[idx];const lv=P.topics[tp].level;const q=await genQ(tp,lv);cQ=q?{...q,topic:tp}:{...FB[tp],topic:tp};qi=idx;V="question";render();setTimeout(()=>{const e=document.getElementById("ai");if(e)e.focus();},50);}
+function sub(){if(!uA.trim())return;const ok=chk(uA,cQ);const ph=(ok?CP:WP)[Math.floor(Math.random()*(ok?5:4))];sd.questions.push({...cQ,uA,isCorrect:ok});sd.bt[cQ.topic].t++;if(ok){sd.correct++;sd.bt[cQ.topic].c++;}fd={ok,uA,question:cQ,ph};V="feedback";render();}
+async function nxt(){const n=qi+1;if(n>=QPS)await comp();else await fetchQ(n);}
+async function comp(){const today=new Date().toDateString();const yd=new Date(Date.now()-86400000).toDateString();Object.entries(sd.bt).forEach(([k,{c,t}])=>{if(!t)return;const tp=P.topics[k];const pc=c/t;tp.strength=Math.min(1,+(tp.strength+0.15*c).toFixed(2));if(pc>=0.85&&tp.level<5)tp.level=Math.min(5,+(tp.level+0.5).toFixed(1));else if(pc<0.4&&tp.level>1)tp.level=Math.max(1,+(tp.level-0.5).toFixed(1));tp.totalCorrect+=c;tp.totalAnswered+=t;tp.lastPracticed=today;});const ns=(P.lastSessionDate===yd)?P.streak+1:(P.lastSessionDate===today)?P.streak:1;P.sessions=[{date:today,score:sd.correct,total:QPS,bt:sd.bt},...P.sessions].slice(0,14);P.totalSessions++;P.streak=ns;P.lastSessionDate=today;P.totalCorrect+=sd.correct;P.totalAnswered+=QPS;saveData(P);sres={score:sd.correct,total:QPS,questions:sd.questions,streak:ns};V="complete";render();}
+
+if(!getKey()){V='setup';}
+render();
+</script>
+</body>
+</html>
