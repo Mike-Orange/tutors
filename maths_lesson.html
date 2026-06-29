@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Maths Lesson</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#F4F2FF;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px;}
+#root{width:100%;display:flex;flex-direction:column;align-items:center;}
+.card{background:#fff;border:1px solid #E0DEFF;border-radius:16px;padding:20px;width:100%;max-width:480px;margin-bottom:10px;}
+.sec{background:#fff;border:1px solid #E0DEFF;border-radius:16px;padding:14px 16px;width:100%;max-width:480px;margin-bottom:10px;}
+.bp{background:#534AB7;color:#EEEDFE;border:none;border-radius:10px;padding:13px 16px;width:100%;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:block;margin-bottom:0;}
+.bp:hover{background:#3C3489;}.bp:disabled{opacity:0.4;cursor:default;}
+.bs{background:transparent;color:#555;border:1px solid #ccc;border-radius:10px;padding:10px 16px;width:100%;font-family:'Nunito',sans-serif;font-size:14px;cursor:pointer;display:block;margin-top:8px;}
+.bs:hover{background:#f5f5f5;}
+.h1{font-size:20px;font-weight:900;color:#1a1a2e;margin:0 0 6px;}
+.bd{font-size:14px;color:#666;line-height:1.6;margin:0;}
+.sm{font-size:12px;color:#999;margin:0;}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0eeff;}
+.sr:last-child{border-bottom:none;}
+.sw{font-weight:700;color:#222;font-size:14px;}
+.dot{width:8px;height:8px;border-radius:50%;background:#534AB7;display:inline-block;}
+@keyframes pu{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+.tutor-bubble{background:#F4F2FF;border-radius:0 14px 14px 14px;padding:16px 18px;margin-bottom:16px;position:relative;}
+.tutor-bubble:before{content:'🧮';position:absolute;top:-14px;left:0;font-size:20px;}
+.lesson-text{font-size:15px;line-height:1.8;color:#1a1a2e;}
+.ai-input{width:100%;border:1px solid #ccc;border-radius:10px;padding:12px;font-family:'Nunito',sans-serif;font-size:20px;font-weight:700;color:#1a1a2e;background:#F8F7FF;outline:none;text-align:center;display:block;}
+.ai-input:focus{border-color:#534AB7;}
+.checkin-btn{width:100%;border:none;border-radius:12px;padding:14px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;text-align:left;display:flex;align-items:center;gap:12px;}
+.ci-yes{background:#E5F4EF;color:#0F6E56;}
+.ci-yes:hover{background:#d0ede5;}
+.ci-sort{background:#FAEEDA;color:#854F0B;}
+.ci-sort:hover{background:#f0dfc0;}
+.ci-no{background:#FFF0F0;color:#A32D2D;}
+.ci-no:hover{background:#ffe0e0;}
+.phase-bar{display:flex;gap:4px;margin-bottom:14px;align-items:center;}
+.phase-dot{width:8px;height:8px;border-radius:50%;background:#E0DEFF;flex-shrink:0;}
+.phase-dot.done{background:#534AB7;}
+.phase-dot.active{background:#534AB7;width:20px;border-radius:4px;}
+.hint-box{background:#FFF8F0;border:1px solid #FFD4A0;border-radius:10px;padding:12px;margin-top:8px;}
+.fb-ok{background:#F0FFF4;border:1px solid #A0D8B0;border-radius:10px;padding:14px;margin-bottom:12px;}
+.fb-no{background:#FFF8F0;border:1px solid #FFD4A0;border-radius:10px;padding:14px;margin-bottom:12px;}
+.opt{width:100%;text-align:left;background:#F8F8F8;border:1.5px solid #E0E0E0;border-radius:10px;padding:11px 14px;font-family:'Nunito',sans-serif;font-size:14px;cursor:pointer;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;color:#333;line-height:1.4;}
+.opt:hover{background:#F4F2FF;border-color:#534AB7;}
+.opt.sel{background:#EEEDFE;border-color:#534AB7;font-weight:700;}
+.opt.ok{background:#E5F4EF;border-color:#1A6B5A;font-weight:700;}
+.opt.no{background:#FFF0F0;border-color:#C0392B;font-weight:700;}
+.opt-k{font-weight:900;color:#534AB7;flex-shrink:0;}
+.opt-k.no-k{color:#C0392B;}
+.step-block{background:#F8F7FF;border-left:3px solid #534AB7;padding:12px 14px;border-radius:0 8px 8px 0;margin-bottom:8px;font-size:14px;line-height:1.6;color:#1a1a2e;}
+.streak-b{background:#FAEEDA;color:#854F0B;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.stat-cell{background:#F4F2FF;border-radius:8px;padding:10px;text-align:center;}
+.stat-num{font-size:17px;font-weight:900;color:#534AB7;margin:4px 0 0;}
+.bar-w{background:#eee;border-radius:100px;height:8px;overflow:hidden;}
+.bar-f{height:100%;border-radius:100px;background:#534AB7;transition:width 0.5s;}
+.recap-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #f0eeff;}
+.recap-row:last-child{border-bottom:none;}
+.next-badge{background:#F4F2FF;border:1px solid #534AB7;border-radius:10px;padding:12px 14px;margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const SK='maths_lesson_v1',AK='tutor_api_key';
+
+const LADDER={
+  timesTables:{label:'Times Tables',icon:'✖',rungs:[
+    {id:1,label:'2×, 5× and 10× tables',desc:'The pattern tables — clear sequences make these the easiest to learn first'},
+    {id:2,label:'3×, 4× and 6× tables',desc:'Building on 2× with doubling strategies'},
+    {id:3,label:'7×, 8× and 9× tables',desc:'The trickiest tables — but there are clever strategies'},
+    {id:4,label:'2-digit × 1-digit multiplication',desc:'Expanding to larger numbers using the partition method'},
+    {id:5,label:'Long multiplication (2-digit × 2-digit)',desc:'The column method for multiplying two 2-digit numbers'}
+  ]},
+  division:{label:'Division',icon:'÷',rungs:[
+    {id:1,label:'Division as sharing and grouping',desc:'The two meanings of division — sharing equally and making equal groups'},
+    {id:2,label:'Division from 3×, 4×, 6× tables',desc:'Using multiplication facts to solve division problems'},
+    {id:3,label:'Division from 7×, 8×, 9× tables',desc:'Division facts from the harder times tables'},
+    {id:4,label:'Division with remainders',desc:'What happens when numbers do not divide evenly'},
+    {id:5,label:'Short division (bus stop method)',desc:'A written method for dividing larger numbers'}
+  ]},
+  addSub:{label:'Addition & Subtraction',icon:'+',rungs:[
+    {id:1,label:'Mental strategies — bridging and making 10',desc:'Smart mental maths that avoids always writing things out'},
+    {id:2,label:'Column addition and subtraction with 2-digit numbers',desc:'Carrying and borrowing with 2-digit numbers'},
+    {id:3,label:'Column addition and subtraction with 3-digit numbers',desc:'Extending the column method to hundreds'},
+    {id:4,label:'Adding and subtracting decimals',desc:'Lining up decimal points and calculating'},
+    {id:5,label:'Multi-step addition and subtraction problems',desc:'Problems that need more than one addition or subtraction step'}
+  ]},
+  fractions:{label:'Fractions',icon:'½',rungs:[
+    {id:1,label:'What fractions are — numerator and denominator',desc:'What the top and bottom numbers of a fraction actually mean'},
+    {id:2,label:'Equivalent fractions',desc:'Different fractions that represent the same amount'},
+    {id:3,label:'Comparing and ordering fractions',desc:'Working out which fraction is bigger or smaller'},
+    {id:4,label:'Adding and subtracting (same denominator)',desc:'Adding fractions when the bottom numbers match'},
+    {id:5,label:'Fractions of a quantity',desc:'Finding a fraction of a real number — like ¾ of 24'},
+    {id:6,label:'Mixed numbers and improper fractions',desc:'Numbers bigger than 1 written as fractions, and converting between forms'},
+    {id:7,label:'Adding and subtracting unlike denominators',desc:'Adding fractions when the bottom numbers are different'}
+  ]},
+  decimals:{label:'Decimals',icon:'·',rungs:[
+    {id:1,label:'Tenths and hundredths — what decimals mean',desc:'Place value beyond the decimal point'},
+    {id:2,label:'Comparing and ordering decimals',desc:'Which decimal is larger or smaller and why'},
+    {id:3,label:'Adding and subtracting decimals',desc:'Column method with decimal points lined up'},
+    {id:4,label:'Multiplying decimals by 10, 100 and 1000',desc:'How the decimal point appears to shift when multiplying'},
+    {id:5,label:'Fractions, decimals and percentages',desc:'Converting fluently between all three forms'}
+  ]},
+  percentages:{label:'Percentages',icon:'%',rungs:[
+    {id:1,label:'What percentages are — per cent means per hundred',desc:'Percentages as parts out of 100'},
+    {id:2,label:'Common percentages and their equivalents',desc:'10%, 25%, 50%, 75% and how they connect to fractions and decimals'},
+    {id:3,label:'Finding a percentage of a quantity',desc:'Calculating 30% of 80 and similar problems'},
+    {id:4,label:'Percentage increase and decrease',desc:'Values going up or down by a percentage'},
+    {id:5,label:'Real-world percentage problems',desc:'Discounts, sale prices, tips and other applications'}
+  ]},
+  wordProblems:{label:'Word Problems',icon:'📝',rungs:[
+    {id:1,label:'Single-step whole number problems',desc:'One calculation hidden inside a story'},
+    {id:2,label:'Identifying the right operation',desc:'Knowing whether to add, subtract, multiply or divide — and why'},
+    {id:3,label:'Two-step problems',desc:'Problems requiring two separate calculations'},
+    {id:4,label:'Problems involving fractions and decimals',desc:'Word problems with fractions and decimal numbers'},
+    {id:5,label:'Multi-step percentage problems',desc:'The most complex word problems with multiple percentage steps'}
+  ]}
+};
+
+const TOTAL_RUNGS=Object.values(LADDER).reduce((a,t)=>a+t.rungs.length,0);
+
+const dTopic=()=>({masteredRungs:[],attempts:{}});
+const DEF=()=>({
+  topics:Object.fromEntries(Object.keys(LADDER).map(k=>[k,dTopic()])),
+  sessions:[],totalSessions:0,streak:0,lastSessionDate:null
+});
+
+function getKey(){return localStorage.getItem(AK)||'';}
+function saveKey(k){localStorage.setItem(AK,k.trim());}
+function loadData(){try{const s=localStorage.getItem(SK);return s?JSON.parse(s):DEF();}catch{return DEF();}}
+function saveData(p){try{localStorage.setItem(SK,JSON.stringify(p));}catch{}}
+
+function selectLesson(){
+  let best=null,lowestPct=Infinity;
+  Object.entries(LADDER).forEach(([key,data])=>{
+    const tp=P.topics[key];
+    if(!tp)return;
+    const mastered=tp.masteredRungs.length;
+    const total=data.rungs.length;
+    if(mastered>=total)return;
+    const pct=mastered/total;
+    if(pct<lowestPct){
+      lowestPct=pct;
+      const rung=data.rungs.find(r=>!tp.masteredRungs.includes(r.id));
+      best={topicKey:key,topicLabel:data.label,icon:data.icon,rung};
+    }
+  });
+  return best;
+}
+
+function totalMastered(){return Object.values(P.topics).reduce((a,t)=>a+t.masteredRungs.length,0);}
+
+// API
+async function callAPI(system,user){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:800,system,messages:[{role:'user',content:user}]})
+  });
+  if(!r.ok)throw new Error('API error');
+  const d=await r.json();
+  return(d.content||[]).find(b=>b.type==='text')?.text||'';
+}
+
+const SYS_LESSON=`You are a warm, encouraging Year 6 maths tutor in NSW Australia. Your student is smart but finds maths challenging — she loves reading and stories, so make maths feel connected to real life.
+
+Explain the concept in flowing paragraphs (no bullet points, no headers). Cover:
+1. What the concept is — in simple, human terms
+2. Why it matters — a real-world connection or story
+3. How to do it — a clear method with a brief worked example showing each step
+
+180-220 words total. Warm and conversational — like explaining to a friend. End with: "Ready to see a full example?"`;
+
+const SYS_EXAMPLE=`You are a Year 6 maths tutor. Provide a single clear worked example.
+
+Format your response exactly like this:
+"Here's a problem for us to work through: [STATE THE PROBLEM]
+
+Let's think through it step by step.
+
+Step 1: [what to do and WHY]
+Step 2: [what to do and WHY]
+[add more steps as needed]
+
+So the answer is [ANSWER].
+
+[One sentence noting what to remember about this method.]"
+
+Show the thinking behind each step. 150 words max.`;
+
+const SYS_REEXPLAIN=`You are a Year 6 maths tutor. A student didn't fully understand a concept. Give a COMPLETELY DIFFERENT explanation — different analogy, different example, different approach. If the first was abstract, be very concrete and visual. If it used numbers, try a real-world story first.
+
+150-200 words. Don't repeat the same wording. Be warm and encouraging — trying again is exactly the right thing to do. No bullet points.`;
+
+const SYS_PRACTICE=`You are a Year 6 maths tutor generating a practice problem. Return ONLY valid JSON, no markdown:
+{"question":"clear question text","answer":"exact answer as simple string","acceptableAnswers":["list","of","equivalents"],"hint":"one sentence thinking strategy — not the answer","explanation":"2 clear sentences explaining the method"}`;
+
+const SYS_QUIZ=`You are a Year 6 maths tutor generating a multiple-choice quiz question. Return ONLY valid JSON, no markdown:
+{"question":"question text","options":{"A":"...","B":"...","C":"...","D":"..."},"correct":"C","explanation":"2 sentences explaining why correct, using proper maths terms"}`;
+
+// State
+let P=loadData(),V='welcome';
+let lesson=null; // selected topic/rung
+let content={}; // {lessonText, exampleText, practices:[], quizQs:[]}
+let sessPhase=''; // loading context
+let checkinPhase=''; // 'lesson'|'example'
+let practiceNum=0;
+let quizNum=0;
+let userAns='';
+let showHint=false;
+let selOpt=null;
+let sessionScore={practiceCorrect:0,quizCorrect:0};
+let loadingMsg='';
+
+function spin(){return`<div style="display:flex;gap:8px;justify-content:center;padding:24px;">${[0,.2,.4].map(d=>`<div class="dot" style="animation:pu 1.2s ease ${d}s infinite;"></div>`).join('')}</div>`;}
+
+function phaseBar(){
+  const phases=['lesson','example','p1','p2','p3','q1','q2','q3','q4','q5'];
+  const current={'lesson':0,'example':1,'practice':2+practiceNum,'quiz':5+quizNum}[sessPhase]??0;
+  return`<div class="phase-bar">${phases.map((p,i)=>`<div class="phase-dot${i<current?' done':i===current?' active':''}"></div>`).join('')}<span class="sm" style="margin-left:4px;">${sessPhase==='lesson'?'Lesson':sessPhase==='example'?'Example':sessPhase==='practice'?`Practice ${practiceNum+1}/3`:sessPhase==='quiz'?`Quiz ${quizNum+1}/5`:''}</span></div>`;
+}
+
+function render(){
+  const el=document.getElementById('root');
+  if(!el)return;
+  const views={setup:rSetup,welcome:rWelcome,loading:rLoading,lesson:rLesson,checkin:rCheckin,reexplain:rReexplain,example:rExample,practice:rPractice,pf:rPracticeFb,quiz:rQuiz,qf:rQuizFb,complete:rComplete,dashboard:rDashboard};
+  el.innerHTML=(views[V]||rWelcome)();
+}
+
+function rSetup(){
+  return`<div class="card">
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:40px;margin-bottom:10px;">🔑</div>
+      <h1 class="h1">One-time setup</h1>
+      <p class="bd">Enter your Anthropic API key to get started. It's saved on this device — you'll never need to enter it again.</p>
+    </div>
+    <label class="sm" style="display:block;margin-bottom:6px;">Anthropic API Key</label>
+    <input id="ki" type="password" placeholder="sk-ant-api03-..." style="width:100%;border:1px solid #ccc;border-radius:10px;padding:12px;font-family:'Nunito',sans-serif;font-size:14px;outline:none;display:block;margin-bottom:12px;background:#F8F7FF;">
+    <button class="bp" onclick="var k=document.getElementById('ki').value.trim();if(k.startsWith('sk-')){saveKey(k);V='welcome';render();}else{alert('Please enter a valid API key starting with sk-');}">Save & Start →</button>
+  </div>`;
+}
+
+function rWelcome(){
+  const m=totalMastered();
+  const pct=Math.round(m/TOTAL_RUNGS*100);
+  const next=selectLesson();
+  const today=new Date().toDateString();
+  const yd=new Date(Date.now()-86400000).toDateString();
+  const streakOk=P.lastSessionDate===today||P.lastSessionDate===yd;
+  return`<div class="card">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:36px;margin-bottom:8px;">📐</div>
+      <h1 class="h1">${P.totalSessions===0?"Let's start learning!":"Ready for today's lesson?"}</h1>
+      <p class="bd">${P.totalSessions===0?"Each session teaches a new concept step by step — explanation, example, practice, then a quiz. About 20 minutes.":"Each session: concept explanation, worked example, practice problems, then a short quiz."}</p>
+    </div>
+    ${next?`<div class="next-badge">
+      <p class="sm" style="font-weight:700;margin-bottom:4px;">TODAY'S LESSON</p>
+      <p style="font-size:15px;font-weight:700;color:#534AB7;">${LADDER[next.topicKey].icon} ${next.topicLabel}</p>
+      <p style="font-size:13px;color:#666;margin-top:2px;">→ ${next.rung.label}</p>
+    </div>`:`<div class="next-badge"><p style="text-align:center;font-size:15px;font-weight:700;color:#534AB7;">🎉 All rungs mastered!</p></div>`}
+    ${P.totalSessions>0?`<div style="background:#F8F7FF;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
+      <div class="sr"><span class="sm">Sessions done</span><span class="sw">${P.totalSessions}</span></div>
+      <div class="sr"><span class="sm">Concepts mastered</span><span class="sw" style="color:#534AB7;">${m}/${TOTAL_RUNGS}</span></div>
+      <div class="sr"><span class="sm">Streak</span><span class="streak-b">🔥 ${P.streak} ${P.streak===1?'day':'days'}</span></div>
+    </div>`:''}
+    ${next?`<button class="bp" onclick="beginSession()">Start lesson →</button>`:'<button class="bp" disabled>All done! 🎉</button>'}
+    <button class="bs" onclick="V='dashboard';render()">📊 Progress dashboard</button>
+  </div>`;
+}
+
+function rLoading(){
+  return`<div class="card" style="text-align:center;">${spin()}<p class="bd" style="font-size:13px;margin-top:-8px;">${loadingMsg||'Loading...'}</p></div>`;
+}
+
+function rLesson(){
+  return`<div class="card">
+    ${phaseBar()}
+    <div style="margin-bottom:4px;">
+      <span style="font-size:12px;font-weight:700;background:#EEEDFE;color:#534AB7;border-radius:100px;padding:2px 10px;">${LADDER[lesson.topicKey].icon} ${lesson.topicLabel} → ${lesson.rung.label}</span>
+    </div>
+    <h1 class="h1" style="margin-top:10px;">Today's lesson</h1>
+    <div class="tutor-bubble" style="margin-top:20px;">
+      <p class="lesson-text">${content.lessonText||''}</p>
+    </div>
+    <button class="bp" onclick="checkinPhase='lesson';V='checkin';render()">How are you going? →</button>
+  </div>`;
+}
+
+function rCheckin(){
+  const isLesson=checkinPhase==='lesson';
+  const q=isLesson?"How well did that explanation make sense?":"How are you feeling about the example?";
+  return`<div class="card">
+    ${phaseBar()}
+    <h1 class="h1" style="margin-bottom:6px;">Quick check</h1>
+    <p class="bd" style="margin-bottom:16px;">${q}</p>
+    <button class="checkin-btn ci-yes" onclick="handleCheckin('got it')"><span style="font-size:20px;">✓</span><span>Got it — makes sense</span></button>
+    <button class="checkin-btn ci-sort" onclick="handleCheckin('sort of')"><span style="font-size:20px;">🤔</span><span>Sort of — I think so</span></button>
+    <button class="checkin-btn ci-no" onclick="handleCheckin('not really')"><span style="font-size:20px;">😅</span><span>Not really — confused</span></button>
+  </div>`;
+}
+
+function rReexplain(){
+  return`<div class="card">
+    ${phaseBar()}
+    <h1 class="h1" style="margin-bottom:4px;">Let's try a different angle</h1>
+    <p class="sm" style="margin-bottom:14px;">Same idea, completely different explanation.</p>
+    <div class="tutor-bubble" style="margin-top:20px;">
+      <p class="lesson-text">${content.reexplainText||''}</p>
+    </div>
+    <button class="bp" onclick="afterReexplain()">OK, I'm ready to continue →</button>
+  </div>`;
+}
+
+function rExample(){
+  const steps=content.exampleText||'';
+  return`<div class="card">
+    ${phaseBar()}
+    <h1 class="h1" style="margin-bottom:4px;">Worked example</h1>
+    <p class="sm" style="margin-bottom:14px;">${lesson.rung.label}</p>
+    <div class="tutor-bubble" style="margin-top:20px;">
+      <p class="lesson-text">${steps.replace(/Step (\d+):/g,'<br><strong>Step $1:</strong>').replace(/^"?|"?$/g,'')}</p>
+    </div>
+    <button class="bp" onclick="checkinPhase='example';V='checkin';render()">How are you going? →</button>
+  </div>`;
+}
+
+function rPractice(){
+  const p=content.practices[practiceNum];
+  if(!p)return rLoading();
+  const labels=['Easy warm-up','Let\'s try one','A little harder'];
+  return`<div class="card">
+    ${phaseBar()}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="sm">Practice ${practiceNum+1} of 3</span>
+      <span class="sm" style="color:#534AB7;">${labels[practiceNum]}</span>
+    </div>
+    <div style="background:#F8F7FF;border-radius:10px;padding:14px;margin-bottom:12px;">
+      <p style="font-size:15px;font-weight:700;color:#1a1a2e;line-height:1.6;">${p.question}</p>
+    </div>
+    <label class="sm" style="display:block;margin-bottom:6px;">Your answer</label>
+    <input id="ai" class="ai-input" type="text" value="${userAns.replace(/"/g,'&quot;')}" placeholder="Type here…" oninput="userAns=this.value;var b=document.getElementById('sb');if(b)b.disabled=!this.value.trim();" onkeydown="if(event.key==='Enter')submitPractice()">
+    ${!showHint?`<button class="bs" onclick="showHint=true;render()">💡 Show a hint</button>`:`<div class="hint-box"><p class="sm" style="color:#9a5c00;"><strong>Hint:</strong> ${p.hint}</p></div>`}
+    <button id="sb" class="bp" onclick="submitPractice()" style="margin-top:10px;" ${!userAns.trim()?'disabled':''}>Check →</button>
+  </div>`;
+}
+
+function rPracticeFb(){
+  const p=content.practices[practiceNum];
+  const ok=p&&p.isCorrect;
+  return`<div class="card">
+    ${phaseBar()}
+    <div class="${ok?'fb-ok':'fb-no'}">
+      <p style="font-size:16px;font-weight:900;color:${ok?'#0F6E56':'#9a5c00'};margin:0 0 6px;">${ok?['Brilliant!','Exactly right!','Perfect!','You got it!'][Math.floor(Math.random()*4)]:['Good try!','Nearly there!','Not quite — let\'s see why.'][Math.floor(Math.random()*3)]}</p>
+      ${!ok&&p?`<p class="sm" style="margin-bottom:6px;color:#555;">You wrote <strong>${p.userAnswer}</strong> — the answer was <strong>${p.answer}</strong>.</p>`:''}
+      ${p?`<p class="sm" style="color:#555;line-height:1.5;">${p.explanation}</p>`:''}
+    </div>
+    <button class="bp" onclick="nextPractice()">
+      ${practiceNum<2?'Next practice problem →':'On to the quiz →'}
+    </button>
+  </div>`;
+}
+
+function rQuiz(){
+  const q=content.quizQs[quizNum];
+  if(!q)return rLoading();
+  const opts=Object.entries(q.options||{});
+  return`<div class="card">
+    ${phaseBar()}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="sm">Quiz question ${quizNum+1} of 5</span>
+      <span class="sm" style="color:#534AB7;">Multiple choice</span>
+    </div>
+    <div style="background:#F8F7FF;border-radius:10px;padding:14px;margin-bottom:12px;">
+      <p style="font-size:15px;font-weight:700;color:#1a1a2e;line-height:1.6;">${q.question}</p>
+    </div>
+    ${opts.map(([k,v])=>`<button class="opt${selOpt===k?' sel':''}" onclick="selOpt='${k}';render()"><span class="opt-k">${k}.</span><span>${v}</span></button>`).join('')}
+    <button class="bp" onclick="submitQuiz()" style="margin-top:4px;" ${!selOpt?'disabled':''}>Check →</button>
+  </div>`;
+}
+
+function rQuizFb(){
+  const q=content.quizQs[quizNum];
+  const ok=q&&q.isCorrect;
+  const opts=q?Object.entries(q.options||{}):[]; 
+  return`<div class="card">
+    ${phaseBar()}
+    <div class="${ok?'fb-ok':'fb-no'}">
+      <p style="font-size:16px;font-weight:900;color:${ok?'#0F6E56':'#9a5c00'};margin:0 0 6px;">${ok?'Correct! ✓':'Not quite.'}</p>
+      ${q?`<p class="sm" style="color:#555;line-height:1.5;">${q.explanation}</p>`:''}
+    </div>
+    ${opts.map(([k,v])=>{const isOk=q&&k===q.correct,isSel=q&&k===q.selected,isWrong=isSel&&!isOk;return`<div class="opt${isOk?' ok':isWrong?' no':''}" style="cursor:default;margin-bottom:6px;"><span class="opt-k${isWrong?' no-k':''}">${k}.</span><span style="flex:1;">${v}</span>${isOk?'<span style="color:#1A6B5A;font-size:13px;">✓</span>':''}${isWrong?'<span style="color:#C0392B;font-size:13px;">✗</span>':''}</div>`;}).join('')}
+    <button class="bp" onclick="nextQuiz()" style="margin-top:8px;">${quizNum<4?'Next question →':'See results →'}</button>
+  </div>`;
+}
+
+function rComplete(){
+  const pc=sessionScore.practiceCorrect,qc=sessionScore.quizCorrect;
+  const total=8,score=pc+qc,pct=Math.round(score/total*100);
+  const mastered=pct>=75;
+  const st=pct>=80?3:pct>=60?2:1;
+  const tp=P.topics[lesson.topicKey];
+  const nextRung=LADDER[lesson.topicKey].rungs.find(r=>!tp.masteredRungs.includes(r.id)&&r.id!==lesson.rung.id);
+  return`<div class="card">
+    <div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:26px;letter-spacing:4px;margin-bottom:8px;">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>
+      <h1 class="h1">Session complete!</h1>
+      <p class="bd">${mastered?`You've mastered <strong>${lesson.rung.label}</strong>! That's unlocked — well done.`:`Good work on <strong>${lesson.rung.label}</strong> today. We'll revisit it next session to lock it in.`}</p>
+    </div>
+    <div style="background:#F8F7FF;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
+      <div class="sr"><span class="sm">Practice (${pc}/3)</span><span style="font-weight:700;font-size:14px;color:#534AB7;">${Math.round(pc/3*100)}%</span></div>
+      <div class="sr"><span class="sm">Quiz (${qc}/5)</span><span style="font-weight:700;font-size:14px;color:#534AB7;">${Math.round(qc/5*100)}%</span></div>
+      <div class="sr"><span class="sm">Overall</span><span style="font-weight:900;font-size:16px;color:#534AB7;">${score}/${total} (${pct}%)</span></div>
+    </div>
+    ${mastered&&nextRung?`<div class="next-badge"><p class="sm" style="font-weight:700;margin-bottom:4px;">UP NEXT</p><p style="font-size:14px;color:#534AB7;font-weight:700;">→ ${nextRung.label}</p></div>`:''}
+    <button class="bp" onclick="V='welcome';render()">Back to home</button>
+    <button class="bs" onclick="V='dashboard';render()">📊 Progress dashboard</button>
+  </div>`;
+}
+
+function rDashboard(){
+  const m=totalMastered();
+  const pct=Math.round(m/TOTAL_RUNGS*100);
+  const wkS=P.sessions.filter(s=>(Date.now()-new Date(s.date).getTime())<604800000);
+  const bW=32,gap=10,cH=54;
+  const sess=[...P.sessions].reverse().slice(0,7);
+  const bars=sess.map((s,i)=>{const ps=Math.round(s.score/s.total*100);const h=Math.max(4,Math.round((ps/100)*(cH-4)));const x=i*(bW+gap);const col=ps>=75?'#534AB7':ps>=50?'#854F0B':'#A32D2D';const dl=['Su','Mo','Tu','We','Th','Fr','Sa'][new Date(s.date).getDay()];return`<rect x="${x}" y="${cH-h}" width="${bW}" height="${h}" rx="4" fill="${col}" opacity="0.8"/><text x="${x+bW/2}" y="${cH+13}" text-anchor="middle" font-size="10" fill="#888">${dl}</text><text x="${x+bW/2}" y="${cH-h-3}" text-anchor="middle" font-size="9" fill="${col}">${ps}%</text>`;}).join('');
+  const svgW=Math.max(1,sess.length)*(bW+gap);
+  const chart=sess.length>0?`<svg width="${svgW}" height="${cH+20}" style="display:block;margin:0 auto;overflow:visible;">${bars}</svg>`:`<p class="sm" style="text-align:center;padding:12px 0;">Complete a session to see chart</p>`;
+  return`<div style="width:100%;max-width:480px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <button onclick="V='welcome';render()" style="background:none;border:none;cursor:pointer;color:#888;font-size:22px;padding:0;">←</button>
+      <h1 class="h1" style="margin:0;">Progress dashboard</h1>
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Overview</p>
+      <div class="stat-grid">
+        ${[['Sessions',P.totalSessions],['Mastered',`${m}/${TOTAL_RUNGS}`],['Streak',P.streak+'d']].map(([l,v])=>`<div class="stat-cell"><p class="sm">${l}</p><p class="stat-num">${v}</p></div>`).join('')}
+      </div>
+      <div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span class="sm">Overall progress</span><span class="sm" style="font-weight:700;color:#534AB7;">${pct}%</span></div><div class="bar-w"><div class="bar-f" style="width:${pct}%;"></div></div></div>
+      ${wkS.length?`<p class="sm" style="margin-top:8px;color:#666;">This week: ${wkS.length} session${wkS.length===1?'':'s'}</p>`:''}
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">Topic progress</p>
+      ${Object.entries(LADDER).map(([k,data])=>{const tp=P.topics[k];const done=tp.masteredRungs.length;const total=data.rungs.length;const pBar=Math.round(done/total*100);const nextR=data.rungs.find(r=>!tp.masteredRungs.includes(r.id));return`<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;"><span style="font-size:13px;font-weight:700;color:#1a1a2e;">${data.icon} ${data.label}</span><span class="sm">${done}/${total} rungs</span></div><div class="bar-w"><div class="bar-f" style="width:${pBar}%;background:${done===total?'#0F6E56':'#534AB7'};"></div></div>${nextR?`<p style="font-size:10px;color:#aaa;margin-top:2px;">Next: ${nextR.label}</p>`:`<p style="font-size:10px;color:#0F6E56;margin-top:2px;">✓ All mastered</p>`}</div>`;}).join('')}
+    </div>
+    <div class="sec">
+      <p class="sm" style="font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Session history</p>
+      ${chart}
+    </div>
+    <button class="bs" onclick="if(confirm('Change API key?')){localStorage.removeItem('tutor_api_key');V='setup';render();}">🔑 Update API key</button>
+    <button class="bs" onclick="if(confirm('Reset all progress? This cannot be undone.')){P=DEF();saveData(P);V='welcome';render();}">Reset all progress</button>
+  </div>`;
+}
+
+// Session flow
+async function beginSession(){
+  lesson=selectLesson();
+  if(!lesson){V='welcome';render();return;}
+  content={lessonText:'',exampleText:'',reexplainText:'',practices:[],quizQs:[]};
+  sessPhase='lesson';
+  practiceNum=0;quizNum=0;userAns='';showHint=false;selOpt=null;
+  sessionScore={practiceCorrect:0,quizCorrect:0};
+  loadingMsg=`Preparing your lesson on ${lesson.rung.label}...`;
+  V='loading';render();
+  try{
+    const text=await callAPI(SYS_LESSON,`Teach: ${lesson.topicLabel} → ${lesson.rung.label}\nContext: ${lesson.rung.desc}`);
+    content.lessonText=text;
+    V='lesson';render();
+  }catch{content.lessonText='Sorry, there was a problem loading the lesson. Please check your connection and try again.';V='lesson';render();}
+}
+
+async function handleCheckin(response){
+  if(response==='got it'){
+    if(checkinPhase==='lesson'){await loadExample();}
+    else{await loadPractice(0);}
+  } else {
+    loadingMsg='Finding a different way to explain this...';
+    V='loading';render();
+    try{
+      const text=await callAPI(SYS_REEXPLAIN,`Re-explain: ${lesson.rung.label}. Student said: "${response}". ${lesson.rung.desc}`);
+      content.reexplainText=text;
+      V='reexplain';render();
+    }catch{content.reexplainText='Let me try to put it another way. The key idea is that '+lesson.rung.desc+' Take a deep breath — this is one of those things that clicks with practice.';V='reexplain';render();}
+  }
+}
+
+async function afterReexplain(){
+  if(checkinPhase==='lesson'){await loadExample();}
+  else{await loadPractice(0);}
+}
+
+async function loadExample(){
+  sessPhase='example';
+  loadingMsg='Creating a worked example...';
+  V='loading';render();
+  try{
+    const text=await callAPI(SYS_EXAMPLE,`Worked example for Year 6: ${lesson.rung.label}`);
+    content.exampleText=text;
+    V='example';render();
+  }catch{content.exampleText='Step 1: Read the problem carefully.\nStep 2: Decide what operation to use.\nStep 3: Work through it and check your answer.\n\nThe answer will depend on the specific problem.';V='example';render();}
+}
+
+async function loadPractice(num){
+  sessPhase='practice';practiceNum=num;
+  loadingMsg=`Getting practice problem ${num+1}...`;
+  V='loading';render();
+  userAns='';showHint=false;
+  const diffs=['easy — build their confidence','medium — standard difficulty','a bit harder — stretch their thinking'];
+  try{
+    const txt=await callAPI(SYS_PRACTICE,`Practice problem ${num+1}/3 for Year 6 ${lesson.rung.label}. Difficulty: ${diffs[num]}.`);
+    const q=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    content.practices[num]={...q,userAnswer:'',isCorrect:false};
+    V='practice';render();
+    setTimeout(()=>{const e=document.getElementById('ai');if(e)e.focus();},50);
+  }catch{content.practices[num]={question:`Practice problem for ${lesson.rung.label}`,answer:'?',acceptableAnswers:[],hint:'Think carefully about the method from the lesson.',explanation:'Work through step by step using the method shown in the example.',userAnswer:'',isCorrect:false};V='practice';render();}
+}
+
+function clean(s){return String(s).trim().toLowerCase().replace(/\s+/g,'').replace(/[$,]/g,'');}
+function chk(u,p){if(clean(u)===clean(p.answer))return true;if((p.acceptableAnswers||[]).some(a=>clean(a)===clean(u)))return true;const uN=parseFloat(u.replace(/[$,]/g,'')),cN=parseFloat(String(p.answer).replace(/[$,]/g,''));if(!isNaN(uN)&&!isNaN(cN))return Math.abs(uN-cN)<0.01;return false;}
+
+function submitPractice(){
+  if(!userAns.trim())return;
+  const p=content.practices[practiceNum];
+  p.userAnswer=userAns;
+  p.isCorrect=chk(userAns,p);
+  if(p.isCorrect)sessionScore.practiceCorrect++;
+  V='pf';render();
+}
+
+async function nextPractice(){
+  if(practiceNum<2){await loadPractice(practiceNum+1);}
+  else{await loadQuiz(0);}
+}
+
+async function loadQuiz(num){
+  sessPhase='quiz';quizNum=num;selOpt=null;
+  loadingMsg=`Loading quiz question ${num+1}...`;
+  V='loading';render();
+  try{
+    const txt=await callAPI(SYS_QUIZ,`Quiz question about Year 6 ${lesson.rung.label} (or a related concept from ${lesson.topicLabel}).`);
+    const q=JSON.parse(txt.replace(/```json|```/g,'').trim());
+    content.quizQs[num]={...q,selected:null,isCorrect:false};
+    V='quiz';render();
+  }catch{content.quizQs[num]={question:`What is the key idea behind ${lesson.rung.label}?`,options:{A:'Option A',B:'Option B',C:'Option C',D:'Option D'},correct:'A',explanation:'Review the lesson material on this concept.',selected:null,isCorrect:false};V='quiz';render();}
+}
+
+function submitQuiz(){
+  if(!selOpt)return;
+  const q=content.quizQs[quizNum];
+  q.selected=selOpt;
+  q.isCorrect=selOpt===q.correct;
+  if(q.isCorrect)sessionScore.quizCorrect++;
+  V='qf';render();
+}
+
+async function nextQuiz(){
+  if(quizNum<4){await loadQuiz(quizNum+1);}
+  else{await finishSession();}
+}
+
+async function finishSession(){
+  const score=sessionScore.practiceCorrect+sessionScore.quizCorrect;
+  const pct=score/8;
+  const today=new Date().toDateString();
+  const yd=new Date(Date.now()-86400000).toDateString();
+
+  if(pct>=0.75){
+    if(!P.topics[lesson.topicKey].masteredRungs.includes(lesson.rung.id)){
+      P.topics[lesson.topicKey].masteredRungs.push(lesson.rung.id);
+    }
+  }
+  const rungId=lesson.rung.id;
+  const prev=P.topics[lesson.topicKey].attempts[rungId]||{sessions:0,bestScore:0};
+  P.topics[lesson.topicKey].attempts[rungId]={sessions:prev.sessions+1,bestScore:Math.max(prev.bestScore,pct)};
+
+  const ns=(P.lastSessionDate===yd)?P.streak+1:(P.lastSessionDate===today)?P.streak:1;
+  P.sessions=[{date:today,score,total:8},...P.sessions].slice(0,14);
+  P.totalSessions++;P.streak=ns;P.lastSessionDate=today;
+  saveData(P);
+  V='complete';render();
+}
+
+if(!getKey()){V='setup';}
+render();
+</script>
+</body>
+</html>
